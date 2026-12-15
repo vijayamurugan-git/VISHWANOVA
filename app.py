@@ -228,8 +228,11 @@ def gemini_stream(message, history, sources, mode="normal"):
         )
         emitted = False
         try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                for raw_line in resp:
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                while True:
+                    raw_line = resp.readline()
+                    if not raw_line:
+                        break
                     line = raw_line.decode("utf-8", errors="ignore").strip()
                     if not line.startswith("data:"):
                         continue
@@ -250,7 +253,8 @@ def gemini_stream(message, history, sources, mode="normal"):
                         if text:
                             emitted = True
                             yield text
-                return
+                if emitted:
+                    return
         except urllib.error.HTTPError as exc:
             try:
                 detail = exc.read().decode("utf-8", errors="ignore")[:220]
@@ -260,18 +264,20 @@ def gemini_stream(message, history, sources, mode="normal"):
             if not emitted and exc.code in (404, 429, 503) and idx < len(models_to_try) - 1:
                 time.sleep(0.5)
                 continue
-            yield f"\n\nNUCLEUS AI could not complete the request. (Details: {last_error})"
-            return
         except (TimeoutError, urllib.error.URLError, OSError) as exc:
             last_error = str(exc)[:180]
             if not emitted and idx < len(models_to_try) - 1:
                 continue
-            yield f"\n\nNUCLEUS AI could not reach the AI service right now. (Details: {last_error})"
-            return
         except Exception as exc:
-            yield f"\n\nNUCLEUS AI encountered an unexpected error. (Details: {str(exc)[:180]})"
-            return
+            last_error = str(exc)[:180]
+            if not emitted and idx < len(models_to_try) - 1:
+                continue
 
+    # Final fallback: try standard non-streaming generateContent
+    fallback_text = gemini_answer(message, history, sources, mode)
+    if fallback_text:
+        yield fallback_text
+        return
     if last_error:
         yield f"NUCLEUS AI could not reach the AI service right now. (Details: {last_error})"
 
