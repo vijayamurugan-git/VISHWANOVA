@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d1c">
+  <title>NUCLEUS AI — Research. Reason. Discover.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><div class="brand-name">NUCLEUS<span> AI</span></div><div class="brand-sub">INTELLIGENCE STUDIO</div></div>
+      </div>
+      <button class="new-chat" id="newChat"><span>＋</span> New conversation</button>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-mode="chat"><span class="nav-icon">◈</span> AI Conversation</button>
+        <button class="nav-item" data-mode="research"><span class="nav-icon">⌕</span> Research mode <span class="nav-tag">LIVE</span></button>
+        <button class="nav-item" data-mode="reason"><span class="nav-icon">⟡</span> Reasoning lab</button>
+        <button class="nav-item" data-mode="predict"><span class="nav-icon">⌁</span> Scenario explorer</button>
+      </nav>
+      <div class="side-label recent-label">YOUR SPACE</div>
+      <div class="nav-list">
+        <button class="nav-item" id="savedBtn"><span class="nav-icon">◇</span> Saved insights</button>
+        <button class="nav-item" id="historyBtn"><span class="nav-icon">◷</span> Recent conversations</button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="status-card"><div class="status-top"><span class="pulse-dot"></span><span>Systems status</span><b id="statusLabel">Checking</b></div><p id="statusDetail">Connecting intelligence services…</p></div>
+        <div class="profile"><div class="avatar">N</div><div><b>NUCLEUS workspace</b><small>Personal intelligence</small></div><button class="more-btn" title="Workspace options">•••</button></div>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menuToggle" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><i>/</i><b id="modeTitle">AI Conversation</b></div>
+        <div class="top-actions">
+          <div class="live-pill"><span class="pulse-dot"></span> INTELLIGENCE ACTIVE</div>
+          <button class="icon-button" id="themeHint" title="Visual experience">✧</button>
+        </div>
+      </header>
+
+      <section class="welcome" id="welcome">
+        <div class="orbital-wrap">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+          <div class="core-orb"><div class="core-glow"></div><span>N</span></div>
+          <i class="particle p1"></i><i class="particle p2"></i><i class="particle p3"></i><i class="particle p4"></i>
+        </div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR THINKING PARTNER <span class="eyebrow-line"></span></div>
+        <h1>Think beyond the <span>obvious.</span></h1>
+        <p class="welcome-copy">Research deeply. Challenge assumptions. Discover connections.<br>What are we exploring today?</p>
+        <div class="capability-row"><span>✦ Evidence-led</span><span>◈ Curious by design</span><span>⌁ Real-world aware</span></div>
+        <div class="prompt-grid">
+          <button class="prompt-card" data-prompt="Explain a recent breakthrough in battery technology and cite reliable sources."><span class="prompt-icon pink">✧</span><b>Explore a discovery</b><small>Find the science behind a breakthrough</small><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="Investigate the root causes of urban water shortages and compare possible interventions."><span class="prompt-icon violet">⌘</span><b>Investigate a problem</b><small>Go beyond symptoms to root causes</small><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="Compare three possible futures for renewable energy adoption and explain the assumptions."><span class="prompt-icon blue">⌁</span><b>Explore what-if scenarios</b><small>Compare possible outcomes</small><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="Help me evaluate a startup idea: identify assumptions, risks, evidence needed and a practical MVP."><span class="prompt-icon orange">◎</span><b>Build an idea</b><small>Turn a question into a plan</small><span class="card-arrow">↗</span></button>
+        </div>
+      </section>
+
+      <section class="conversation hidden" id="conversation">
+        <div class="conversation-inner" id="messages"></div>
+      </section>
+
+      <section class="composer-zone">
+        <div class="composer-shell">
+          <div class="composer-tools">
+            <div class="mode-selector"><span class="mode-spark">✦</span><select id="chatMode" aria-label="Conversation mode"><option value="normal">Normal chat</option><option value="research">Research mode</option><option value="reason">Deep reasoning</option><option value="predict">Scenario exploration</option></select><span class="select-chevron">⌄</span></div>
+            <span class="composer-hint" id="composerHint">Curious minds start here</span>
+          </div>
+          <textarea id="messageInput" rows="1" placeholder="Ask anything. Explore everything…" aria-label="Message NUCLEUS AI"></textarea>
+          <div class="composer-bottom">
+            <div class="left-tools">
+              <button class="tool-button" id="voiceInput" title="Speak to NUCLEUS"><span>◉</span><small>Voice</small></button>
+              <button class="tool-button" id="researchToggle" title="Toggle source research"><span>⌕</span><small>Sources</small></button>
+              <span class="voice-state" id="voiceState"></span>
+            </div>
+            <div class="send-tools"><span class="enter-hint">↵ to send</span><button class="send-button" id="sendButton" title="Send message"><span>↑</span></button></div>
+          </div>
+        </div>
+        <div class="disclaimer">NUCLEUS can make mistakes. Verify important information with trusted sources.</div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

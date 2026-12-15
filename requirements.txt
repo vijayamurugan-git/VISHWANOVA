@@ -1,0 +1,2 @@
+# NUCLEUS AI uses only the Python standard library.
+# Kept for Render / Railway Python runtime detection.
