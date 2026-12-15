@@ -10,7 +10,7 @@ import json, os, urllib.request, urllib.error, urllib.parse, re, html, time
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8000"))
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash").strip()
 
 MODE_INSTRUCTIONS = {
     "research": "Use a research-oriented approach: identify evidence, compare sources, and clearly state uncertainty.",
@@ -30,7 +30,8 @@ def search_web(query, limit=5):
     try:
         data = http_json(
             f"https://api.duckduckgo.com/?q={q}&format=json&no_html=1&skip_disambig=1",
-            headers={"User-Agent": "NucleusAI/1.0"}
+            headers={"User-Agent": "NucleusAI/1.0"},
+            timeout=6
         )
         abstract = data.get("AbstractText")
         if abstract:
@@ -53,7 +54,8 @@ def search_web(query, limit=5):
     try:
         wiki = http_json(
             f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json& srlimit=4".replace("& ", "&"),
-            headers={"User-Agent": "NucleusAI/1.0 (educational prototype)"}
+            headers={"User-Agent": "NucleusAI/1.0 (educational prototype)"},
+            timeout=6
         )
         for item in wiki.get("query", {}).get("search", []):
             title = item.get("title", "")
@@ -104,7 +106,7 @@ def gemini_answer(message, history, sources, mode="normal"):
         "generationConfig": {"maxOutputTokens": 1200}
     }
     models_to_try = []
-    for m in (GEMINI_MODEL, "gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
+    for m in (GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"):
         if m and m not in models_to_try:
             models_to_try.append(m)
 
@@ -116,7 +118,7 @@ def gemini_answer(message, history, sources, mode="normal"):
                 url,
                 headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
                 data=json.dumps(payload).encode(),
-                timeout=35,
+                timeout=20,
             )
             return data["candidates"][0]["content"]["parts"][0]["text"]
         except urllib.error.HTTPError as exc:
@@ -127,9 +129,14 @@ def gemini_answer(message, history, sources, mode="normal"):
                 detail = str(exc)
             last_error = f"HTTP {exc.code}: {detail}"
             if exc.code in (404, 429, 503) and idx < len(models_to_try) - 1:
-                time.sleep(0.8)
+                time.sleep(0.5)
                 continue
             return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and model. (Details: {last_error})"
+        except (TimeoutError, urllib.error.URLError, OSError) as exc:
+            last_error = str(exc)[:180]
+            if idx < len(models_to_try) - 1:
+                continue
+            return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and connection. (Details: {last_error})"
         except Exception as exc:
             return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and connection. (Details: {str(exc)[:180]})"
     return f"NUCLEUS AI could not reach the configured AI service right now. (Details: {last_error})"
