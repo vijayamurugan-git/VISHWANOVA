@@ -5,7 +5,7 @@ Optional environment variable: GEMINI_API_KEY
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
-import json, os, urllib.request, urllib.error, urllib.parse, re, html
+import json, os, urllib.request, urllib.error, urllib.parse, re, html, time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8000"))
@@ -103,24 +103,36 @@ def gemini_answer(message, history, sources, mode="normal"):
         "contents": contents,
         "generationConfig": {"maxOutputTokens": 1200}
     }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(GEMINI_MODEL)}:generateContent"
-    try:
-        data = http_json(
-            url,
-            headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
-            data=json.dumps(payload).encode(),
-            timeout=35,
-        )
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except urllib.error.HTTPError as exc:
-        detail = ""
+    models_to_try = []
+    for m in (GEMINI_MODEL, "gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
+        if m and m not in models_to_try:
+            models_to_try.append(m)
+
+    last_error = ""
+    for idx, model_name in enumerate(models_to_try):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model_name)}:generateContent"
         try:
-            detail = exc.read().decode("utf-8", errors="ignore")[:220]
-        except Exception:
-            detail = str(exc)
-        return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and model. (Details: HTTP {exc.code}: {detail})"
-    except Exception as exc:
-        return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and connection. (Details: {str(exc)[:180]})"
+            data = http_json(
+                url,
+                headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
+                data=json.dumps(payload).encode(),
+                timeout=35,
+            )
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="ignore")[:220]
+            except Exception:
+                detail = str(exc)
+            last_error = f"HTTP {exc.code}: {detail}"
+            if exc.code in (404, 429, 503) and idx < len(models_to_try) - 1:
+                time.sleep(0.8)
+                continue
+            return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and model. (Details: {last_error})"
+        except Exception as exc:
+            return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and connection. (Details: {str(exc)[:180]})"
+    return f"NUCLEUS AI could not reach the configured AI service right now. (Details: {last_error})"
 
 def fallback_answer(message, sources):
     if sources:
