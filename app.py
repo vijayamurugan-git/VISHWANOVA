@@ -11,7 +11,7 @@ import collections, html, json, os, re, threading, time, urllib.error, urllib.pa
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8000"))
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 MODE_INSTRUCTIONS = {
     "research": "Use a research-oriented approach: identify evidence, compare sources, and clearly state uncertainty.",
@@ -69,7 +69,7 @@ def _search_duckduckgo(q):
         data = http_json(
             f"https://api.duckduckgo.com/?q={q}&format=json&no_html=1&skip_disambig=1",
             headers={"User-Agent": "NucleusAI/1.0"},
-            timeout=6,
+            timeout=3,
         )
         abstract = data.get("AbstractText")
         if abstract:
@@ -98,7 +98,7 @@ def _search_wikipedia(q):
         wiki = http_json(
             f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json&srlimit=4",
             headers={"User-Agent": "NucleusAI/1.0 (educational prototype)"},
-            timeout=6,
+            timeout=3,
         )
         for item in wiki.get("query", {}).get("search", []):
             title = item.get("title", "")
@@ -163,7 +163,7 @@ def _build_gemini_payload(message, history, sources, mode):
 
 def _model_candidates():
     models = []
-    for m in (GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"):
+    for m in (GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-4-hydrogen"):
         if m and m not in models:
             models.append(m)
     return models
@@ -228,7 +228,7 @@ def gemini_stream(message, history, sources, mode="normal"):
         )
         emitted = False
         try:
-            with urllib.request.urlopen(req, timeout=40) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 while True:
                     raw_line = resp.readline()
                     if not raw_line:
