@@ -10,7 +10,7 @@ import json, os, urllib.request, urllib.error, urllib.parse, re, html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "8000"))
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
 
 MODE_INSTRUCTIONS = {
     "research": "Use a research-oriented approach: identify evidence, compare sources, and clearly state uncertainty.",
@@ -101,7 +101,7 @@ def gemini_answer(message, history, sources, mode="normal"):
     payload = {
         "system_instruction": {"parts": [{"text": system}]},
         "contents": contents,
-        "generationConfig": {"temperature": 0.55, "maxOutputTokens": 1200}
+        "generationConfig": {"maxOutputTokens": 1200}
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(GEMINI_MODEL)}:generateContent"
     try:
@@ -112,6 +112,13 @@ def gemini_answer(message, history, sources, mode="normal"):
             timeout=35,
         )
         return data["candidates"][0]["content"]["parts"][0]["text"]
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="ignore")[:220]
+        except Exception:
+            detail = str(exc)
+        return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and model. (Details: HTTP {exc.code}: {detail})"
     except Exception as exc:
         return f"NUCLEUS AI could not reach the configured AI service right now. Check your API key and connection. (Details: {str(exc)[:180]})"
 
